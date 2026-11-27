@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>추적 링크 우회</title>
   <style>
     body {
@@ -39,9 +40,17 @@
       padding: 12px;
       border-radius: 6px;
       display: none;
+      overflow-wrap: anywhere;
     }
     #result.success { background: #e8f5e9; color: #2e7d32; }
     #result.error   { background: #fdecea; color: #c62828; }
+
+    @media (max-width: 600px) {
+      body { margin: 24px auto; padding: 0 16px; }
+      /* 16px 미만이면 iOS 가 입력란을 누를 때 화면을 확대합니다 */
+      textarea { height: 120px; font-size: 16px; }
+      button { width: 100%; padding: 14px 24px; font-size: 16px; }
+    }
   </style>
 </head>
 <body>
