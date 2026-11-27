@@ -1,0 +1,7 @@
+# Allowlist: this public repo tracks only the tool files named below.
+# Everything else in the folder (notes, docs, drafts, scratch files) stays local.
+# To publish a new tool, add one "!/<file>" line for it here.
+/*
+!/.gitignore
+!/youtube-playlist-reverse.user.js
+!/extractor.html
