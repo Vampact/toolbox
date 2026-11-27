@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>추적 링크 우회</title>
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      max-width: 600px;
+      margin: 80px auto;
+      padding: 0 20px;
+      background: #f5f5f5;
+    }
+    h2 { margin-bottom: 8px; }
+    p { color: #666; margin-bottom: 20px; }
+    textarea {
+      width: 100%;
+      height: 80px;
+      padding: 10px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    button {
+      margin-top: 12px;
+      padding: 10px 24px;
+      background: #1a73e8;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    button:hover { background: #1558b0; }
+    #result {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 6px;
+      display: none;
+    }
+    #result.success { background: #e8f5e9; color: #2e7d32; }
+    #result.error   { background: #fdecea; color: #c62828; }
+  </style>
+</head>
+<body>
+  <h2>추적 링크 우회</h2>
+  <p>추적 링크를 붙여넣으면 실제 목적지로 이동합니다.</p>
+  <textarea id="input" placeholder="https://click.linksynergy.com/..." autofocus></textarea>
+  <br>
+  <button onclick="go()">이동</button>
+
+  <div id="result"></div>
+
+  <script>
+    const TRACKING_DOMAINS = {
+      'click.linksynergy.com':  ['murl', 'url', 'to'],
+      'redirect.viglink.com':   ['u', 'url', 'to'],
+      'go.skimresources.com':   ['url', 'xs', 'to'],
+      'go.redirectingat.com':   ['url', 'to'],
+      'track.adtraction.com':   ['url', 'to'],
+      'clk.tradedoubler.com':   ['url', 'to'],
+      'www.anrdoezrs.net':      ['url', 'to'],
+      'www.dpbolvw.net':        ['url', 'to'],
+      'www.kqzyfj.com':         ['url', 'to'],
+      'www.jdoqocy.com':        ['url', 'to'],
+      'www.tkqlhce.com':        ['url', 'to'],
+      'www.awltovhc.com':       ['url', 'to'],
+      'www.ftjcfx.com':         ['url', 'to'],
+      'www.lduhtrp.net':        ['url', 'to'],
+      'www.sjvzjgl.com':        ['url', 'to'],
+      'prf.hn':                 ['url', 'destination'],
+      'shrsl.com':              ['url', 'to'],
+      'www.shareasale.com':     ['urllink', 'url'],
+      'rover.ebay.com':         ['mpre', 'url'],
+    };
+
+    function extractDestination(href) {
+      try {
+        const url = new URL(href.trim());
+        const rules = TRACKING_DOMAINS[url.hostname];
+        if (!rules) return null;
+        for (const key of rules) {
+          const val = url.searchParams.get(key);
+          if (val) {
+            const decoded = decodeURIComponent(val);
+            if (/^https?:\/\//i.test(decoded)) return decoded;
+          }
+        }
+        const hash = url.hash.slice(1);
+        if (/^https?:\/\//i.test(hash)) return hash;
+      } catch {}
+      return null;
+    }
+
+    function go() {
+      const input = document.getElementById('input').value;
+      const result = document.getElementById('result');
+      const dest = extractDestination(input);
+
+      if (dest) {
+        result.className = 'success';
+        result.style.display = 'block';
+        result.textContent = '이동 중: ' + dest;
+        setTimeout(() => window.location.href = dest, 500);
+      } else {
+        result.className = 'error';
+        result.style.display = 'block';
+        result.textContent = '목적지 URL을 찾지 못했습니다. 지원하지 않는 도메인이거나 파라미터가 없습니다.';
+      }
+    }
+
+    document.getElementById('input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); go(); }
+    });
+
+    window.addEventListener('load', async function() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && TRACKING_DOMAINS[new URL(text.trim()).hostname]) {
+          document.getElementById('input').value = text;
+        }
+      } catch {}
+    });
+  </script>
+</body>
+</html>
